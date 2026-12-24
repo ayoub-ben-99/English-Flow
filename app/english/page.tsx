@@ -1,7 +1,7 @@
 import { AudioLines, BookOpen, ChevronLeft, GraduationCap, Languages, Library, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { HomeProgress } from "@/components/english/progress/HomeProgress";
-import { Reveal } from "@/components/english/motion/Reveal";
+import { PopIn } from "@/components/english/motion/PopIn";
 import { getGrammarTopics } from "@/lib/pipeline-grammar";
 import { getSentences } from "@/lib/pipeline-sentences";
 import { getWords } from "@/lib/pipeline-words";
@@ -82,7 +82,7 @@ export default async function EnglishHomePage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-2">
         {sections.map((s, i) => (
-          <Reveal key={s.href} delay={(i % 3) * 0.06}>
+          <PopIn key={s.href} delay={(i % 2) * 0.08}>
           <Link
             href={s.href}
             className={`card group block p-6 transition-colors duration-300 hover:opacity-80 ${s.tint}`}
@@ -95,7 +95,7 @@ export default async function EnglishHomePage() {
                   color: "var(--md-sys-color-on-primary-container)",
                 }}
               >
-                <s.Icon className="h-6 w-6" aria-hidden="true" />
+                <s.Icon className="icon-wiggle h-6 w-6" aria-hidden="true" />
               </span>
               <ChevronLeft
                 className="mt-1 h-5 w-5 shrink-0 transition-transform duration-200 motion-safe:group-hover:-translate-x-1 motion-reduce:transform-none"
@@ -109,7 +109,7 @@ export default async function EnglishHomePage() {
               {s.count === null ? s.countLabel : `${s.count} ${s.countLabel}`}
             </p>
           </Link>
-          </Reveal>
+          </PopIn>
         ))}
       </div>
     </div>

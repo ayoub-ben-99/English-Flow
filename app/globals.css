@@ -332,3 +332,28 @@ body {
     background: var(--md-sys-color-surface-container);
   }
 }
+
+/* Playful icon wiggle on card hover (English hub). */
+@keyframes icon-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
+.group:hover .icon-wiggle {
+  animation: icon-wiggle 0.6s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .icon-wiggle {
+    animation: none;
+  }
+}
