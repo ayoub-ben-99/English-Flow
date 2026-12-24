@@ -1,4 +1,4 @@
-import { synthesizeSpeech } from "./piper-tts";
+import { isEngineLive, synthesizeSpeech, warmVoice } from "./piper-tts";
 import { getVoiceSettings, subscribeVoiceSettings } from "./voice-settings";
 
 export type SpeakOutcome = "done" | "aborted" | "blocked";
@@ -383,6 +383,88 @@ function playUrl(
   });
 }
 
+/* ------------------------------------------------------------------ */
+/* Browser voice: instant speech while the Piper model is downloading  */
+/* or initializing. Switches to Piper automatically once it is live.   */
+/* ------------------------------------------------------------------ */
+
+function hasBrowserSpeech(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof SpeechSynthesisUtterance !== "undefined"
+  );
+}
+
+function cancelBrowserSpeech(): void {
+  if (hasBrowserSpeech()) window.speechSynthesis.cancel();
+}
+
+function pickBrowserEnglishVoice(): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find((v) => v.lang === "en-US") ?? voices.find((v) => v.lang.startsWith("en"));
+}
+
+function speakWithBrowserVoice(
+  chunks: string[],
+  signal: AbortSignal,
+  onPhase: (phase: SpeakPhase) => void,
+): Promise<SpeakOutcome> {
+  const synth = window.speechSynthesis;
+  return new Promise<SpeakOutcome>((resolve, reject) => {
+    let index = 0;
+    let current: SpeechSynthesisUtterance | null = null;
+    let settled = false;
+
+    const settle = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener("abort", onAbort);
+      fn();
+    };
+    const onAbort = () => {
+      current = null;
+      synth.cancel();
+      settle(() => resolve("aborted"));
+    };
+
+    const speakNext = () => {
+      if (index >= chunks.length) {
+        settle(() => resolve("done"));
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(chunks[index++]);
+      const settings = getVoiceSettings();
+      utterance.lang = "en-US";
+      utterance.rate = settings.speed; // 0.75–2 is inside the browser's 0.1–10
+      utterance.volume = settings.volume / 100;
+      const voice = pickBrowserEnglishVoice();
+      if (voice) utterance.voice = voice;
+      utterance.onstart = () => onPhase("speaking");
+      utterance.onend = () => {
+        if (current === utterance) speakNext();
+      };
+      utterance.onerror = (event) => {
+        if (event.error === "canceled" || event.error === "interrupted") {
+          settle(() => resolve("aborted"));
+        } else {
+          settle(() => reject(new Error(`browser-speech-${event.error}`)));
+        }
+      };
+      current = utterance;
+      synth.speak(utterance);
+    };
+
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+    synth.resume();
+    speakNext();
+  });
+}
+
 /**
  * Speak `text` with the selected voice, chunk by chunk.
  * Starting a new speak aborts the one currently playing (in any component).
@@ -405,8 +487,16 @@ export async function speakText(
   if (signal.aborted) controller.abort();
   else signal.addEventListener("abort", onOuterAbort, { once: true });
 
+  // Only one voice source at a time: stop any browser speech still running.
+  cancelBrowserSpeech();
+
   try {
     const voice = getVoiceSettings().voice;
+    if (!isEngineLive(voice) && hasBrowserSpeech()) {
+      // Piper not ready for this voice yet: speak now, load Piper in background.
+      warmVoice(voice);
+      return await speakWithBrowserVoice(chunks, alive, onPhase);
+    }
     const el = getOutput();
     let current: Promise<Blob> = getSpeechBlob(chunks[0], voice, alive);
 

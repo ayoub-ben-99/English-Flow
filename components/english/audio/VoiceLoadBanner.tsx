@@ -53,6 +53,9 @@ export function VoiceLoadBanner({ voiceId }: { voiceId: string }) {
         <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
         <span dir="auto">{label}</span>
       </p>
+      <p className="muted text-xs">
+        الآن يُستخدم صوت المتصفح للنطق، وسينتقل تلقائياً إلى هذا الصوت عند اكتمال تحميله.
+      </p>
       {downloading ? (
         <div
           role="progressbar"

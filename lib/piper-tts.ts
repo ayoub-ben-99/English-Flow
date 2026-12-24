@@ -76,6 +76,140 @@ export function subscribeVoiceLoad(listener: () => void): () => void {
 
 const modelDownloads = new Map<string, Promise<void>>();
 
+/* Fast path: the library downloads each model as ONE stream from
+ * huggingface.co (slow on some connections, no resume, no stall detection).
+ * Here the .onnx is fetched as parallel HTTP Range chunks with per-chunk
+ * retries and a stall timeout, then written to the same OPFS location the
+ * library reads from (piper/<file>), so the library finds it and skips its
+ * own download. Any failure falls back to the library download. */
+const HF_BASE = "https://huggingface.co/diffusionstudio/piper-voices/resolve/main";
+const MODEL_PATHS: Record<string, string> = {
+  "en_US-hfc_female-medium": "en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx",
+  "en_US-amy-medium": "en/en_US/amy/medium/en_US-amy-medium.onnx",
+  "en_US-hfc_male-medium": "en/en_US/hfc_male/medium/en_US-hfc_male-medium.onnx",
+  "en_US-ryan-medium": "en/en_US/ryan/medium/en_US-ryan-medium.onnx",
+};
+const RANGE_CHUNK_BYTES = 2 * 1024 * 1024;
+const RANGE_PARALLEL = 6;
+const RANGE_ATTEMPTS = 4;
+const STALL_TIMEOUT_MS = 20_000;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Reads a response body; rejects if no bytes arrive for STALL_TIMEOUT_MS. */
+async function readBodyWithStallTimeout(
+  res: Response,
+  onBytes: (count: number) => void,
+): Promise<Uint8Array> {
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error("no-stream");
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = await Promise.race([
+      reader.read(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          void reader.cancel().catch(() => {});
+          reject(new Error("stalled"));
+        }, STALL_TIMEOUT_MS);
+      }),
+    ]).finally(() => clearTimeout(timer));
+    if (next.done) break;
+    parts.push(next.value);
+    total += next.value.byteLength;
+    onBytes(next.value.byteLength);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.byteLength;
+  }
+  return out;
+}
+
+async function writeModelFile(name: string, blob: Blob): Promise<void> {
+  const root = await navigator.storage.getDirectory();
+  const dir = await root.getDirectoryHandle("piper", { create: true });
+  const file = await dir.getFileHandle(name, { create: true });
+  const writable = await file.createWritable();
+  await writable.write(blob);
+  await writable.close();
+}
+
+async function downloadModelInParallel(
+  id: string,
+  onProgress: (loaded: number, total: number) => void,
+): Promise<void> {
+  const path = MODEL_PATHS[id];
+  if (!path) throw new Error("no-fast-path");
+  const url = `${HF_BASE}/${path}`;
+
+  // Probe: the first range also tells us the total size via Content-Range.
+  const probe = await fetch(url, { headers: { Range: `bytes=0-${RANGE_CHUNK_BYTES - 1}` } });
+  if (probe.status !== 206) {
+    void probe.body?.cancel();
+    throw new Error("range-unsupported");
+  }
+  const total = Number((probe.headers.get("Content-Range") ?? "").split("/")[1]);
+  if (!Number.isFinite(total) || total <= 0) {
+    void probe.body?.cancel();
+    throw new Error("no-total-size");
+  }
+
+  const count = Math.ceil(total / RANGE_CHUNK_BYTES);
+  const loaded = new Array<number>(count).fill(0);
+  const parts = new Array<Uint8Array | undefined>(count);
+  const report = () => onProgress(loaded.reduce((a, b) => a + b, 0), total);
+
+  const fetchChunk = async (index: number, first?: Response): Promise<Uint8Array> => {
+    const start = index * RANGE_CHUNK_BYTES;
+    const end = Math.min(total, start + RANGE_CHUNK_BYTES) - 1;
+    let lastError: unknown = null;
+    for (let attempt = 1; attempt <= RANGE_ATTEMPTS; attempt++) {
+      try {
+        loaded[index] = 0;
+        report();
+        const res =
+          attempt === 1 && first
+            ? first
+            : await fetch(url, { headers: { Range: `bytes=${start}-${end}` } });
+        if (res.status !== 206) throw new Error(`status-${res.status}`);
+        const data = await readBodyWithStallTimeout(res, (n) => {
+          loaded[index] += n;
+          report();
+        });
+        if (data.byteLength !== end - start + 1) throw new Error("short-chunk");
+        return data;
+      } catch (err) {
+        lastError = err;
+        await sleep(800 * attempt);
+      }
+    }
+    throw lastError;
+  };
+
+  let nextIndex = 0;
+  const worker = async () => {
+    while (nextIndex < count) {
+      const index = nextIndex++;
+      parts[index] = await fetchChunk(index, index === 0 ? probe : undefined);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(RANGE_PARALLEL, count) }, worker));
+
+  const onnx = new Blob(parts as BlobPart[], { type: "application/octet-stream" });
+  if (onnx.size !== total) throw new Error("size-mismatch");
+
+  const configRes = await fetch(`${url}.json`);
+  if (!configRes.ok) throw new Error(`config-${configRes.status}`);
+  const fileName = path.split("/").at(-1) as string;
+  await writeModelFile(fileName, onnx);
+  await writeModelFile(`${fileName}.json`, await configRes.blob());
+}
+
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
@@ -90,13 +224,17 @@ function ensureModel(id: string): Promise<void> {
       const stored = await lib.stored();
       if (stored.includes(id)) return;
       setLoadState(id, { phase: "downloading", loaded: 0, total: 0 });
-      await lib.download(id, (progress) => {
-        setLoadState(id, {
-          phase: "downloading",
-          loaded: progress.loaded,
-          total: progress.total ?? 0,
-        });
-      });
+      const onProgress = (loaded: number, total: number) =>
+        setLoadState(id, { phase: "downloading", loaded, total });
+      try {
+        await downloadModelInParallel(id, onProgress);
+      } catch {
+        // Fast path unavailable or failed: fall back to the library's download.
+        setLoadState(id, { phase: "downloading", loaded: 0, total: 0 });
+        await lib.download(id, (progress) =>
+          onProgress(progress.loaded, progress.total ?? 0),
+        );
+      }
     } catch (err) {
       setLoadState(id, { phase: "error", loaded: 0, total: 0, error: errorMessage(err) });
       throw err;
@@ -216,6 +354,33 @@ async function ensureVoice(id: string): Promise<TTSLogic> {
   const live = liveEngine;
   if (live && live.id === id) return live.tts;
   return loadEngine(id);
+}
+
+/** True when `voiceId` is the engine currently loaded (ready to synthesize). */
+export function isEngineLive(voiceId: string): boolean {
+  return liveEngine?.id === voiceId;
+}
+
+const warming = new Map<string, Promise<void>>();
+
+/**
+ * Download + initialize a voice in the background, without blocking anything.
+ * Used while the browser's built-in voice is speaking in the meantime.
+ */
+export function warmVoice(voiceId: string): void {
+  const id = resolveVoiceId(voiceId);
+  if (isEngineLive(id) || warming.has(id)) return;
+  const task = ensureModel(id)
+    .catch(() => {})
+    .then(() => runExclusive(() => ensureVoice(id)))
+    .then(
+      () => {},
+      () => {},
+    )
+    .finally(() => {
+      warming.delete(id);
+    });
+  warming.set(id, task);
 }
 
 function resolveVoiceId(voiceId: string): string {
