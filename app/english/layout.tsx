@@ -4,6 +4,7 @@ import { EnglishNav } from "@/components/english/layout/EnglishNav";
 import { MobileNav } from "@/components/english/layout/MobileNav";
 import { SiteLogo } from "@/components/english/layout/SiteLogo";
 import { ThemeToggle } from "@/components/english/ui/ThemeToggle";
+import { GithubLink } from "@/components/english/ui/GithubLink";
 import { VoiceSettings } from "@/components/english/audio/VoiceSettings";
 import { ToastProvider } from "@/components/english/providers/ToastProvider";
 
@@ -30,6 +31,7 @@ export default function EnglishLayout({
         </Link>
         <div className="flex items-center gap-2">
           <VoiceSettings />
+          <GithubLink />
           <ThemeToggle />
           <MobileNav />
         </div>
