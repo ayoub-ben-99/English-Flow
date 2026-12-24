@@ -35,7 +35,7 @@ export function EnglishNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap"
+            className={`english-nav-link flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap${active ? " english-nav-link--active" : ""}`}
             style={
               active
                 ? {
@@ -43,7 +43,7 @@ export function EnglishNav() {
                     color: "var(--md-sys-color-on-primary-container)",
                     fontWeight: 600,
                   }
-                : { color: "var(--muted)" }
+                : undefined
             }
           >
             <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
