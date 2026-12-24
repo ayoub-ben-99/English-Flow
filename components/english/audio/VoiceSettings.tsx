@@ -55,7 +55,7 @@ export function VoiceSettings() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open ]);
+  }, [open]);
 
   return (
     <div ref={container} className="relative">
@@ -72,7 +72,7 @@ export function VoiceSettings() {
         <div
           role="dialog"
           aria-label="إعدادات الصوت"
-          className="voice-pop card absolute end-0 top-full z-50 mt-2 w-72 p-4 max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.5rem] max-sm:mt-0 max-sm:w-auto"
+          className="voice-pop card absolute end-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-2rem))] p-4"
         >
           <div className="flex flex-col gap-5">
             <fieldset>
@@ -93,7 +93,7 @@ export function VoiceSettings() {
                           aria-label={v.arabic}
                           onChange={() => {
                             setVoiceSettings({ voice: v.id });
-                            // Warm the model cache so the first use is fast.
+                            // Download the model in the background (no engine switch).
                             prefetchVoice(v.id);
                           }}
                         />

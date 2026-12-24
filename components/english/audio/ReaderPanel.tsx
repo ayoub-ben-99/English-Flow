@@ -9,7 +9,6 @@ import {
   subscribeVoiceSettings,
 } from "@/lib/voice-settings";
 import { useSpokenAudio } from "../hooks/useSpokenAudio";
-import { VoiceSettings } from "./VoiceSettings";
 
 const MAX_CHARS = 500;
 
@@ -56,16 +55,15 @@ const SAMPLE_TINTS = [
 ];
 
 /**
- * Sidebar free-text reader: type any English text and hear it with the
- * selected voice. Runs on the exact same pipeline as the word cards
- * (useSpokenAudio → Piper), and reuses the VoiceSettings panel for
- * voice/volume/speed selection — no duplicated controls or logic.
+ * Free-text reader: type any English text and hear it with the selected
+ * voice. Same pipeline as the word cards (useSpokenAudio → Piper).
+ * Voice/volume/speed are chosen in the header's single VoiceSettings panel.
  */
 export function ReaderPanel() {
   const [text, setText] = useState("");
-  const { status, speak } = useSpokenAudio();
+  const { status, speak, stop } = useSpokenAudio();
   const trimmed = text.trim();
-  const canSpeak = trimmed.length > 0 && status !== "loading";
+  const busy = status === "loading" || status === "speaking";
 
   const buttonLabel =
     status === "loading"
@@ -103,7 +101,6 @@ export function ReaderPanel() {
           />
           اقرأ نصاً
         </h2>
-        <VoiceSettings />
       </div>
 
       <div className="flex flex-wrap gap-2" aria-label="نصوص جاهزة للتجربة">
@@ -195,8 +192,8 @@ export function ReaderPanel() {
         )}
         <button
           type="button"
-          onClick={() => speak(trimmed)}
-          disabled={!canSpeak}
+          onClick={() => (busy ? stop() : speak(trimmed))}
+          disabled={!trimmed && !busy}
           aria-label={trimmed ? buttonLabel : "اكتب نصاً أولاً"}
           className="inline-flex min-h-11 items-center gap-2 rounded-lg px-5 text-sm font-medium transition-colors disabled:opacity-40"
           style={{
