@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { SkeletonCards, SkeletonFilterBar } from "@/components/english/ui/Skeleton";
 import { CategoryFilter } from "@/components/english/filters/CategoryFilter";
 import { Reveal } from "@/components/english/motion/Reveal";
 import { LevelFilter } from "@/components/english/filters/LevelFilter";
@@ -44,22 +45,22 @@ export default async function GrammarPage({ searchParams }: GrammarPageProps) {
       </p>
 
       <div className="mt-4 flex flex-col gap-3">
-        <Suspense>
+        <Suspense fallback={<SkeletonFilterBar part="search" />}>
           <SearchInput placeholder="ابحث بموضوع إنجليزي…" />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<SkeletonFilterBar part="chips" />}>
           <CategoryFilter categories={categories} />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<SkeletonFilterBar part="chips" />}>
           <LevelFilter counts={levelCounts} total={baseTotal} />
         </Suspense>
-        <Suspense>
+        <Suspense fallback={<SkeletonFilterBar part="progress" />}>
           <ProgressHeader section="grammar" total={sectionTotal} />
         </Suspense>
       </div>
 
       {view !== "all" ? (
-        <Suspense>
+        <Suspense fallback={<SkeletonCards />}>
           <FilteredGrammar categories={categories} />
         </Suspense>
       ) : items.length === 0 ? (
