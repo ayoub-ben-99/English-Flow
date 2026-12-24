@@ -186,6 +186,14 @@ async function fetchItems<T>(endpoint: string, query: string): Promise<T[]> {
   return data.items;
 }
 
+/**
+ * Lists per filter scope, kept in memory for the browser session. Only the
+ * server-side scope (category, level, q) is cached; the done/todo split is
+ * computed from localStorage on every render, so it is never stale. Revisits
+ * to the same scope render at once instead of showing the skeleton again.
+ */
+const scopedCache = new Map<string, unknown[]>();
+
 /** Fetch every item in the current filter scope; null while loading. */
 function useScopedItems<T>(
   endpoint: string,
@@ -194,21 +202,27 @@ function useScopedItems<T>(
   q: string,
 ): T[] | null {
   const query = scopeQuery(category, level, q);
-  const [cached, setCached] = useState<{ query: string; items: T[] } | null>(null);
+  const key = query ? `${endpoint}?${query}` : endpoint;
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [, setLoadedTick] = useState(0);
   useEffect(() => {
+    if (scopedCache.has(key)) return;
     let cancelled = false;
     fetchItems<T>(endpoint, query)
       .then((all) => {
-        if (!cancelled) setCached({ query, items: all });
+        // Cache even if the component unmounted, so the next visit is instant.
+        scopedCache.set(key, all);
+        if (!cancelled) setLoadedTick((n) => n + 1);
       })
       .catch(() => {
-        if (!cancelled) setCached({ query, items: [] });
+        if (!cancelled) setFailedKey(key);
       });
     return () => {
       cancelled = true;
     };
-  }, [endpoint, query]);
-  return cached && cached.query === query ? cached.items : null;
+  }, [endpoint, query, key]);
+  if (failedKey === key) return [];
+  return (scopedCache.get(key) as T[] | undefined) ?? null;
 }
 
 function LoadingState() {
