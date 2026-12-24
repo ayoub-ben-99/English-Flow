@@ -7,6 +7,7 @@ import { SectionHead } from "@/components/english/ui/SectionHead";
 import { SiteLogo } from "@/components/english/layout/SiteLogo";
 import { StatsStrip } from "@/components/english/progress/StatsStrip";
 import { ThemeToggle } from "@/components/english/ui/ThemeToggle";
+import { GithubLink } from "@/components/english/ui/GithubLink";
 
 const HERO_TITLE_WORDS = ["تعلّم", "الإنجليزية", "بنفسك"];
 
@@ -113,6 +114,7 @@ export default function HomePage() {
             <span className="truncate">تعلم الإنجليزية</span>
           </span>
           <div className="flex items-center gap-2">
+            <GithubLink />
             <ThemeToggle />
             <Link
               href="/english"
