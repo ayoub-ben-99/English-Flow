@@ -136,6 +136,7 @@ export function ReaderPanel() {
         </label>
         <textarea
           id="reader-text"
+          data-lenis-prevent
           rows={3}
           maxLength={MAX_CHARS}
           value={text}

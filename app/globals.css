@@ -81,6 +81,45 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Custom scrollbar in the team theme colors (adapts to light/dark). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-sys-color-primary) var(--md-sys-color-surface-container-high);
+}
+
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--radius-full);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--md-sys-color-primary);
+  border: 3px solid var(--md-sys-color-surface-container-high);
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--md-sys-color-on-primary-container);
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: var(--md-sys-color-outline);
+  background-clip: padding-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *::-webkit-scrollbar-thumb {
+    transition: none;
+  }
+}
+
 /* Lenis smooth-scroll recommended styles (native scroll wins when reduced). */
 html.lenis,
 html.lenis body {
