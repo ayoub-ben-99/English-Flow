@@ -62,12 +62,70 @@ function toQuizWord(item: WordItem): QuizWord {
 }
 
 /**
+ * Word list cached for the whole browser session. The first visit fetches it;
+ * later visits to the quiz page start from memory, so the loading skeleton
+ * only shows once. Confirmation and quiz progress are still read fresh on
+ * every mount, so they are never stale.
+ */
+let wordsCache: WordItem[] | null = null;
+let wordsRequest: Promise<WordItem[]> | null = null;
+
+function loadAllWords(): Promise<WordItem[]> {
+  if (wordsCache) return Promise.resolve(wordsCache);
+  if (!wordsRequest) {
+    wordsRequest = fetch("/api/english/terms")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load words");
+        return res.json() as Promise<{ items: WordItem[] }>;
+      })
+      .then((data) => {
+        wordsCache = data.items;
+        return data.items;
+      })
+      .finally(() => {
+        wordsRequest = null;
+      });
+  }
+  return wordsRequest;
+}
+
+/** Turns the raw word list into the start-screen state (pure apart from storage reads). */
+function buildLoadedState(items: WordItem[]): { next: QuizState; confirmed: QuizWord[] } {
+  const confirmed = items
+    .map(toQuizWord)
+    .filter((w) => isComplete("terms", w.id) && w.arabic.trim() !== "");
+  if (!canBuildQuiz(confirmed.length)) {
+    return {
+      next: { ...INITIAL_STATE, phase: "empty", confirmedCount: confirmed.length },
+      confirmed,
+    };
+  }
+  const today = todayUtcDate();
+  const progress = getQuizProgress();
+  const dueCount = confirmed.filter(
+    (w) => !progress[w.id] || isDue(progress[w.id].next_review_at, today),
+  ).length;
+  return {
+    next: {
+      ...INITIAL_STATE,
+      phase: "start",
+      confirmedCount: confirmed.length,
+      dueCount,
+      words: confirmed,
+    },
+    confirmed,
+  };
+}
+
+/**
  * Quiz session runner: loads all words, keeps only confirmed ones (using
  * the exact existing `isComplete("terms", id)` condition), builds a
  * due-first session, and persists SM-2 updates to quiz-only storage.
  */
 export function QuizRunner() {
-  const [state, setState] = useState<QuizState>(INITIAL_STATE);
+  const [state, setState] = useState<QuizState>(() =>
+    wordsCache ? buildLoadedState(wordsCache).next : INITIAL_STATE,
+  );
   const [runId, setRunId] = useState(0);
   /** Unfinished session snapshot (for resume/cancel on the start screen). */
   const [savedSession, setSavedSession] = useState<QuizSavedSession | null>(() =>
@@ -88,37 +146,20 @@ export function QuizRunner() {
   // a session only begins via the start/restart buttons.
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/english/terms")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load words");
-        return res.json() as Promise<{ items: WordItem[] }>;
-      })
-      .then((data) => {
+    loadAllWords()
+      .then((items) => {
         if (cancelled) return;
-        const confirmed = data.items
-          .map(toQuizWord)
-          .filter((w) => isComplete("terms", w.id) && w.arabic.trim() !== "");
-        if (!canBuildQuiz(confirmed.length)) {
-          setState({ ...INITIAL_STATE, phase: "empty", confirmedCount: confirmed.length });
+        const { next, confirmed } = buildLoadedState(items);
+        if (next.phase === "empty") {
+          setState(next);
           return;
         }
-        const today = todayUtcDate();
-        const progress = getQuizProgress();
-        const dueCount = confirmed.filter(
-          (w) => !progress[w.id] || isDue(progress[w.id].next_review_at, today),
-        ).length;
         if (autoStartRef.current) {
           autoStartRef.current = false;
           startSession(confirmed);
           return;
         }
-        setState({
-          ...INITIAL_STATE,
-          phase: "start",
-          confirmedCount: confirmed.length,
-          dueCount,
-          words: confirmed,
-        });
+        setState(next);
       })
       .catch(() => {
         if (!cancelled) setState((s) => ({ ...s, phase: "error" }));
