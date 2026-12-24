@@ -100,7 +100,10 @@ export function QuizStart({
               type="button"
               onClick={onResume}
               className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-6 text-sm font-bold transition-transform active:scale-95"
-              style={{ background: "#43A047", color: "#FFFFFF" }}
+              style={{
+                background: "var(--md-sys-color-primary)",
+                color: "var(--md-sys-color-on-primary)",
+              }}
             >
               إكمال الاختبار
             </button>
@@ -108,7 +111,10 @@ export function QuizStart({
               type="button"
               onClick={onCancelSaved}
               className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-6 text-sm font-bold transition-transform active:scale-95"
-              style={{ border: "1px solid #E53935", color: "#E53935" }}
+              style={{
+                border: "1px solid var(--md-sys-color-primary)",
+                color: "var(--md-sys-color-primary)",
+              }}
             >
               إلغاء
             </button>
