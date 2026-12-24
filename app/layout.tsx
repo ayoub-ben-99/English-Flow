@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { Rubik } from "next/font/google";
 import { SmoothScroll } from "@/components/english/motion/SmoothScroll";
 import { ThemeProvider } from "@/components/english/providers/ThemeProvider";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-latin" });
-const arabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-arabic",
+/** Rubik: one playful family covering Arabic and Latin. */
+const rubik = Rubik({
+  subsets: ["arabic", "latin"],
+  variable: "--font-rubik",
 });
 
 const siteUrl =
@@ -75,10 +74,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
       </head>
       <body
-        className={`${inter.variable} ${arabic.variable} antialiased`}
+        className={`${rubik.variable} antialiased`}
         style={{
-          fontFamily:
-            '"Notion Sans", var(--font-latin), var(--font-arabic), system-ui, sans-serif',
+          fontFamily: "var(--font-rubik), system-ui, sans-serif",
         }}
       >
         <ThemeProvider>
