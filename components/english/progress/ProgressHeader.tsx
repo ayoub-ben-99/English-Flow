@@ -72,6 +72,7 @@ export function ProgressHeader({ section, total }: ProgressHeaderProps) {
         items={VIEWS.map((v) => ({ id: v.id, label: `عرض ${v.arabic}`, content: v.arabic }))}
         value={view}
         onChange={select}
+        variant="chips"
       />
     </div>
   );
