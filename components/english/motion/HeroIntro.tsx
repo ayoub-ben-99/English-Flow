@@ -11,7 +11,7 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * Hero entrance timeline (eyebrow → title → subtitle → CTA) plus a subtle
+ * Hero entrance: eyebrow and subtitle rise, title words bounce in, CTA pops plus a subtle
  * scroll parallax on the decorative orbs. Transform/opacity only.
  */
 export function HeroIntro({ children }: { children: React.ReactNode }) {
@@ -22,10 +22,35 @@ export function HeroIntro({ children }: { children: React.ReactNode }) {
     () => {
       if (reduceMotion || !ref.current) return;
       const ctx = gsap.context(() => {
-        gsap.timeline({ defaults: { ease: "power3.out" } }).from(
-          "[data-hero]",
-          { y: 28, opacity: 0, duration: 0.7, stagger: 0.12 },
-        );
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from("[data-hero]", { y: 28, opacity: 0, duration: 0.7, stagger: 0.12 })
+          .from(
+            "[data-bounce]",
+            {
+              y: 42,
+              scale: 0.4,
+              rotate: -10,
+              opacity: 0,
+              duration: 0.85,
+              ease: "back.out(2.4)",
+              stagger: 0.1,
+            },
+            0.1,
+          )
+          .from(
+            "[data-cta]",
+            { scale: 0, duration: 0.6, ease: "back.out(2.2)" },
+            ">-0.15",
+          );
+        // Playful idle bob on the CTA arrow.
+        gsap.to("[data-cta-icon]", {
+          y: 5,
+          duration: 0.6,
+          yoyo: true,
+          repeat: -1,
+          ease: "sine.inOut",
+          delay: 1.2,
+        });
         gsap.utils.toArray<HTMLElement>("[data-orb]").forEach((orb, i) => {
           gsap.to(orb, {
             yPercent: i % 2 === 0 ? 30 : -25,
