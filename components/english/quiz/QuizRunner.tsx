@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { LogOut } from "lucide-react";
 import { QuizQuestion } from "./QuizQuestion";
+import { SkeletonQuiz } from "../ui/Skeleton";
 import { QuizResults } from "./QuizResults";
 import { QuizStart, type SavedSessionSummary } from "./QuizStart";
 import { EmptyState } from "../ui/EmptyState";
@@ -318,11 +319,7 @@ export function QuizRunner() {
   }
 
   if (state.phase === "loading") {
-    return (
-      <div className="mt-6 flex flex-col gap-4" role="status" aria-label="جارٍ تحميل الاختبار">
-        <div className="card animate-pulse p-8" style={{ minHeight: 220 }} aria-hidden="true" />
-      </div>
-    );
+    return <SkeletonQuiz />;
   }
 
   if (state.phase === "error") {

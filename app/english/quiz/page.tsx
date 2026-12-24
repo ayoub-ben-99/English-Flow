@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { QuizRunner } from "@/components/english/quiz/QuizRunner";
+import { SkeletonQuiz } from "@/components/english/ui/Skeleton";
 
 export default function QuizPage() {
   return (
@@ -8,7 +9,7 @@ export default function QuizPage() {
       <p className="muted mt-2">
         اختبر الكلمات التي أكّدتها — الكلمات المتأخرة والخاطئة تظهر أولاً.
       </p>
-      <Suspense>
+      <Suspense fallback={<SkeletonQuiz />}>
         <QuizRunner />
       </Suspense>
     </div>

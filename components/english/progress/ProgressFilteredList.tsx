@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../ui/EmptyState";
+import { SkeletonCards } from "../ui/Skeleton";
 import { GrammarCard } from "../cards/GrammarCard";
 import { GrammarTopicCard } from "../cards/GrammarTopicCard";
 import { buildPageHref, pageWindow, type PageParams } from "../layout/Pagination";
@@ -211,18 +212,7 @@ function useScopedItems<T>(
 }
 
 function LoadingState() {
-  return (
-    <div className="mt-6 grid gap-4" role="status" aria-label="جارٍ التحميل">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div
-          key={i}
-          className="card animate-pulse p-5"
-          style={{ minHeight: 96 }}
-          aria-hidden="true"
-        />
-      ))}
-    </div>
-  );
+  return <SkeletonCards />;
 }
 
 /** Todo/done view for vocabulary: filters across the whole scope with paging. */
