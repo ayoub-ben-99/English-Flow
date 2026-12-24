@@ -292,3 +292,24 @@ body {
     opacity: 1;
   }
 }
+
+/* English sidebar / mobile nav: hover feedback for inactive tabs.
+ * Colors live in CSS (not inline) so :hover can override them. */
+.english-nav-link {
+  color: var(--muted);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.english-nav-link:not(.english-nav-link--active):hover {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+.english-nav-link--active:hover {
+  filter: brightness(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .english-nav-link {
+    transition: none;
+  }
+}
