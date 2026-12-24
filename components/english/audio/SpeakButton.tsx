@@ -11,26 +11,23 @@ type SpeakButtonProps = {
 };
 
 /**
- * Pronunciation button backed by local Piper TTS (WASM/ONNX):
- * Apple 🔊 → Piper TTS → WASM/ONNX → Audio.
- *
- * Playback runs through the shared useSpokenAudio pipeline (same as the
- * free-text reader): first tap downloads the voice model (~60MB, cached
- * afterwards) and shows a loading state.
+ * Pronunciation button backed by local Piper TTS (WASM/ONNX).
+ * Tap = speak, tap again while loading or speaking = cancel/stop.
  */
 export function SpeakButton({ text, label }: SpeakButtonProps) {
-  const { status, speak } = useSpokenAudio();
+  const { status, speak, stop } = useSpokenAudio();
+  const busy = status === "loading" || status === "speaking";
 
   const titles: Record<SpeakStatus, string> = {
     idle: label,
-    loading: "جارٍ تحميل الصوت لأول مرة… اضغط للإلغاء",
+    loading: "جارٍ تحميل الصوت… اضغط للإلغاء",
     ready: "الصوت جاهز — اضغط للتشغيل",
     speaking: "إيقاف",
     error: "تعذر تشغيل الصوت — اضغط للمحاولة مجدداً",
   };
   const liveMessage =
     status === "loading"
-      ? "جارٍ تحميل الصوت لأول مرة"
+      ? "جارٍ تحميل الصوت"
       : status === "speaking"
         ? "جارٍ النطق"
         : status === "ready"
@@ -43,7 +40,7 @@ export function SpeakButton({ text, label }: SpeakButtonProps) {
     <>
       <button
         type="button"
-        onClick={() => speak(text)}
+        onClick={() => (busy ? stop() : speak(text))}
         aria-label={status === "idle" ? label : titles[status]}
         aria-pressed={status === "speaking"}
         title={titles[status]}
