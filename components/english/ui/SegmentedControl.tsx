@@ -108,16 +108,16 @@ export function SegmentedControl<Id extends string>({
       onKeyDown={arrowKeys ? onKeyDown : undefined}
       className={
         md
-          ? "relative flex w-full gap-1 self-start rounded-lg p-1 sm:w-auto"
-          : "relative inline-flex shrink-0 gap-1 rounded-lg p-1"
+          ? "relative flex w-full gap-1 self-start rounded-full p-1 sm:w-auto"
+          : "relative inline-flex shrink-0 gap-1 rounded-full p-1"
       }
       style={{ background: "var(--md-sys-color-surface-container-high)" }}
     >
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="absolute top-1 bottom-1 left-0 rounded-md"
-        style={{ background: "var(--md-sys-color-primary-container)", width: 0 }}
+        className="absolute top-1 bottom-1 left-0 rounded-full"
+        style={{ background: "var(--md-sys-color-primary)", width: 0 }}
       />
       {items.map((it, i) => {
         const isActive = i === activeIndex;
@@ -134,12 +134,12 @@ export function SegmentedControl<Id extends string>({
             title={it.title}
             className={
               md
-                ? "relative z-10 min-h-11 flex-1 rounded-md px-5 text-sm motion-safe:transition-colors motion-safe:duration-200 sm:flex-none"
-                : "relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-md motion-safe:transition-colors motion-safe:duration-200"
+                ? "relative z-10 min-h-11 flex-1 rounded-full px-5 text-sm motion-safe:transition-colors motion-safe:duration-200 sm:flex-none"
+                : "relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-full motion-safe:transition-colors motion-safe:duration-200"
             }
             style={{
               background: "transparent",
-              color: isActive ? "var(--md-sys-color-on-primary-container)" : "var(--muted)",
+              color: isActive ? "var(--md-sys-color-on-primary)" : "var(--muted)",
               fontWeight: isActive ? 700 : 500,
             }}
           >
