@@ -1,6 +1,7 @@
-import { ArrowDown, BookOpen, Headphones, Mic, PenLine, Users, Wrench } from "lucide-react";
+import { ArrowDown, BookOpen, Check, ChevronLeft, Headphones, Mic, PenLine, Users, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { HeroIntro } from "@/components/english/motion/HeroIntro";
+import { OwlHero } from "@/components/english/motion/OwlHero";
 import { PopIn } from "@/components/english/motion/PopIn";
 import { ScrollProgress } from "@/components/english/motion/ScrollProgress";
 import { SectionHead } from "@/components/english/ui/SectionHead";
@@ -91,6 +92,20 @@ const startSteps = [
   { when: "بعد 4–6 أسابيع", what: "أول محادثة على italki" },
 ];
 
+const oldWay = [
+  "قواعد مجردة قبل أي تعرض فعلي للغة",
+  "حفظ كلمات معزولة بلا سياق أو جملة",
+  "الأولوية للصحة النحوية قبل الفهم",
+  "لا استخدام فعلي، فتبقى معرفة خاملة",
+];
+
+const newWay = [
+  "تعرّض مفهوم أولاً: سمع وقراءة قريبة من مستواك",
+  "مفردات ضمن جمل كاملة، بتكرار متباعد",
+  "إنتاج مبكر للكلام، حتى بمستوى ضعيف",
+  "القواعد تفسّر أخطاء حقيقية، لا نقطة بداية",
+];
+
 export default function HomePage() {
   return (
     <div>
@@ -104,7 +119,7 @@ export default function HomePage() {
       >
         <div
           className="mx-auto flex h-16 items-center justify-between px-4 sm:px-6"
-          style={{ maxWidth: 880 }}
+          style={{ maxWidth: 960 }}
         >
           <span className="flex min-w-0 items-center gap-2 text-lg font-semibold">
             <span className="shrink-0" style={{ color: "var(--md-sys-color-primary)" }}>
@@ -116,7 +131,7 @@ export default function HomePage() {
             <ThemeToggle />
             <Link
               href="/english"
-              className="inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-medium"
+              className="press inline-flex min-h-11 items-center rounded-lg px-5 text-sm font-medium"
               style={{
                 background: "var(--md-sys-color-primary)",
                 color: "var(--md-sys-color-on-primary)",
@@ -130,16 +145,16 @@ export default function HomePage() {
 
       <HeroIntro>
         <div
-          className="mx-auto grid items-center gap-10 px-4 sm:px-6 md:grid-cols-[1fr_auto]"
-          style={{ maxWidth: 880, paddingTop: 64, paddingBottom: 48 }}
+          className="mx-auto grid items-center gap-10 px-4 sm:px-6 md:grid-cols-[1.15fr_0.85fr]"
+          style={{ maxWidth: 960, paddingTop: 64, paddingBottom: 56 }}
         >
           <div className="min-w-0">
-            <p data-hero className="muted text-sm font-medium">
+            <p data-hero className="tag tag-green inline-block">
               مسار شخصي، لا منهج عام
             </p>
             <h1
-              className="mt-3 font-semibold tracking-tight"
-              style={{ fontSize: "clamp(36px, 6vw, 56px)", lineHeight: 1.1 }}
+              className="mt-4 font-semibold tracking-tight"
+              style={{ fontSize: "clamp(36px, 6vw, 60px)", lineHeight: 1.08 }}
             >
               {HERO_TITLE_WORDS.map((w, i) => (
                 <span key={i} data-bounce className="inline-block">
@@ -148,15 +163,15 @@ export default function HomePage() {
                 </span>
               ))}
             </h1>
-            <p data-hero className="muted mt-4" style={{ maxWidth: 640 }}>
+            <p data-hero className="muted mt-5 max-w-xl text-lg">
               اللغة تُكتسب بالتعرّض المفهوم والاستخدام الفعلي، لا بحفظ القواعد
               نظرياً.
             </p>
-            <div data-hero>
+            <div data-hero className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/english"
                 data-cta
-                className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-lg px-7 text-base font-semibold"
+                className="press group inline-flex min-h-12 items-center gap-2 rounded-lg px-7 text-base font-semibold"
                 style={{
                   background: "var(--md-sys-color-primary)",
                   color: "var(--md-sys-color-on-primary)",
@@ -167,76 +182,127 @@ export default function HomePage() {
                   <ArrowDown className="h-5 w-5" aria-hidden="true" />
                 </span>
               </Link>
+              <a
+                href="#path"
+                className="press inline-flex min-h-12 items-center gap-1.5 rounded-lg px-5 text-sm font-medium underline-offset-4 hover:underline"
+                style={{ color: "var(--md-sys-color-primary)" }}
+              >
+                شاهد المراحل
+              </a>
             </div>
           </div>
           <div data-hero className="w-full">
+            <OwlHero />
           </div>
         </div>
       </HeroIntro>
+
       <StatsStrip />
 
       <main>
-        <div className="mx-auto px-4 sm:px-6" style={{ maxWidth: 880 }}>
+        <div className="mx-auto px-4 sm:px-6" style={{ maxWidth: 960 }}>
           <section id="diagnosis" className="py-16" aria-labelledby="diagnosis-title">
-            <SectionHead id="diagnosis-title">
-              لماذا فشلت الطريقة التقليدية
-            </SectionHead>
+            <SectionHead id="diagnosis-title">لماذا فشلت الطريقة التقليدية</SectionHead>
             <div className="grid gap-4 md:grid-cols-2">
               <PopIn>
-                <div className="card p-8 tint-rose">
-                  <h3 className="mb-3 text-xl font-semibold">الطريقة التي فشلت</h3>
+                <div className="card hover-lift h-full p-8">
+                  <h3 className="mb-4 text-xl font-semibold">الطريقة التي فشلت</h3>
                   <ul className="card-ink space-y-3">
-                    <li>· قواعد مجردة قبل أي تعرض فعلي للغة</li>
-                    <li>· حفظ كلمات معزولة بلا سياق أو جملة</li>
-                    <li>· الأولوية للصحة النحوية قبل الفهم</li>
-                    <li>· لا استخدام فعلي، فتبقى معرفة خاملة</li>
+                    {oldWay.map((t) => (
+                      <li key={t} className="flex items-start gap-3">
+                        <X
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          style={{ color: "var(--muted)" }}
+                          aria-hidden="true"
+                        />
+                        <span>{t}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </PopIn>
-              <PopIn delay={0.06}>
-                <div className="card p-8 tint-mint">
-                  <h3 className="mb-3 text-xl font-semibold">الطريقة التي تعمل</h3>
+              <PopIn delay={0.08}>
+                <div className="card hover-lift tint-mint h-full p-8">
+                  <h3 className="mb-4 text-xl font-semibold">الطريقة التي تعمل</h3>
                   <ul className="card-ink space-y-3">
-                    <li>· تعرّض مفهوم أولاً: سمع وقراءة قريبة من مستواك</li>
-                    <li>· مفردات ضمن جمل كاملة، بتكرار متباعد</li>
-                    <li>· إنتاج مبكر للكلام، حتى بمستوى ضعيف</li>
-                    <li>· القواعد تفسّر أخطاء حقيقية، لا نقطة بداية</li>
+                    {newWay.map((t) => (
+                      <li key={t} className="flex items-start gap-3">
+                        <Check
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          style={{ color: "var(--tag-green-ink)" }}
+                          strokeWidth={3}
+                          aria-hidden="true"
+                        />
+                        <span>{t}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </PopIn>
             </div>
           </section>
-
         </div>
 
         <section id="path" className="pb-16" aria-labelledby="path-title">
-          <div className="mx-auto px-4 sm:px-6" style={{ maxWidth: 880 }}>
-            <SectionHead id="path-title">
-              المسار: أربع مراحل
-            </SectionHead>
-            <div className="grid gap-4 md:grid-cols-2">
+          <div className="mx-auto px-4 sm:px-6" style={{ maxWidth: 960 }}>
+            <SectionHead id="path-title">المسار: أربع مراحل</SectionHead>
+            <ol className="space-y-4">
               {phases.map((p, i) => (
-                <PopIn key={p.title} delay={(i % 2) * 0.06}>
-                  <article className={`card h-full p-8 ${p.tint}`}>
-                    <span className={`tag ${p.tag}`}>{p.time}</span>
-                    <h3 className="mb-2 mt-3 text-xl font-semibold">{p.title}</h3>
-                    <p className="card-ink mb-3">{p.description}</p>
-                    <p className="card-ink text-sm">{p.points}</p>
-                  </article>
-                </PopIn>
+                <li key={p.title}>
+                  <PopIn delay={(i % 2) * 0.04}>
+                    <div className="flex gap-4">
+                      <div className="flex flex-col items-center">
+                        <span
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                          style={{
+                            background: "var(--md-sys-color-primary)",
+                            color: "var(--md-sys-color-on-primary)",
+                          }}
+                          aria-hidden="true"
+                        >
+                          {i + 1}
+                        </span>
+                        {i < phases.length - 1 ? (
+                          <span
+                            className="mt-2 w-px flex-1"
+                            style={{ background: "var(--md-sys-color-outline-variant)" }}
+                            aria-hidden="true"
+                          />
+                        ) : null}
+                      </div>
+                      <article className={`card hover-lift group min-w-0 flex-1 p-6 ${p.tint}`}>
+                        <span className={`tag ${p.tag}`}>{p.time}</span>
+                        <h3 className="mb-2 mt-3 text-xl font-semibold">{p.title}</h3>
+                        <p className="card-ink mb-4">{p.description}</p>
+                        <ul className="flex flex-wrap gap-2">
+                          {p.points.split(" · ").map((pt) => (
+                            <li
+                              key={pt}
+                              className="rounded-full px-3 py-1 text-xs font-medium"
+                              style={{
+                                background: "var(--md-sys-color-surface)",
+                                color: "var(--md-sys-color-on-surface)",
+                              }}
+                            >
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                      </article>
+                    </div>
+                  </PopIn>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
         </section>
 
-        <div className="mx-auto px-4 sm:px-6" style={{ maxWidth: 880 }}>
+        <div className="mx-auto px-4 sm:px-6" style={{ maxWidth: 960 }}>
           <section className="pb-16" aria-labelledby="qa-title">
-            <SectionHead id="qa-title">
-              قواعد أم مفردات؟ حفظ أم لا؟
-            </SectionHead>
+            <SectionHead id="qa-title">قواعد أم مفردات؟ حفظ أم لا؟</SectionHead>
             <div className="grid gap-4 md:grid-cols-2">
               <PopIn>
-                <div className="card tint-cream p-8" style={{ borderColor: "transparent" }}>
+                <div className="card hover-lift tint-cream h-full p-8" style={{ borderColor: "transparent" }}>
                   <h3 className="mb-2 text-xl font-semibold">المفردات أولاً</h3>
                   <p className="card-ink text-sm">
                     بدون كلمات لا معنى للقواعد. التكرار المتباعد ضمن جملة كاملة
@@ -244,8 +310,8 @@ export default function HomePage() {
                   </p>
                 </div>
               </PopIn>
-              <PopIn delay={0.06}>
-                <div className="card p-8">
+              <PopIn delay={0.08}>
+                <div className="card hover-lift h-full p-8">
                   <h3 className="mb-2 text-xl font-semibold">القواعد لاحقاً، وظيفياً</h3>
                   <p className="card-ink text-sm">
                     تُدرَس عند الحاجة لتفسير خطأ ارتكبته، لا كمنهج مستقل من اليوم
@@ -256,26 +322,89 @@ export default function HomePage() {
             </div>
           </section>
 
+          <section className="pb-16" aria-labelledby="start-title">
+            <SectionHead id="start-title">ابدأ اليوم: أربع خطوات</SectionHead>
+            <ol className="grid gap-4 sm:grid-cols-2">
+              {startSteps.map((s, i) => (
+                <li key={s.when}>
+                  <PopIn delay={(i % 2) * 0.06}>
+                    <div className="card hover-lift group flex h-full items-start gap-4 p-5">
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                        style={{
+                          background: "var(--md-sys-color-primary-container)",
+                          color: "var(--md-sys-color-on-primary-container)",
+                        }}
+                        aria-hidden="true"
+                      >
+                        {i + 1}
+                      </span>
+                      <div>
+                        <p className="muted text-xs font-medium">{s.when}</p>
+                        <p className="mt-1 font-medium">{s.what}</p>
+                      </div>
+                    </div>
+                  </PopIn>
+                </li>
+              ))}
+            </ol>
+          </section>
+
           <section className="pb-16" aria-labelledby="tips-title">
-            <SectionHead id="tips-title">
-              نصائح وتقنيات للتعلم الذاتي
-            </SectionHead>
+            <SectionHead id="tips-title">نصائح وتقنيات للتعلم الذاتي</SectionHead>
             <div className="grid gap-4 sm:grid-cols-2">
               {tips.map((t, i) => (
                 <PopIn key={t.title} delay={(i % 2) * 0.06}>
-                  <article className={`card h-full p-6 ${t.tint}`}>
-                    <t.Icon
-                      className="h-6 w-6"
-                      style={{ color: "var(--md-sys-color-primary)" }}
-                      aria-hidden="true"
-                    />
-                    <h3 className="mb-1 mt-3 text-lg font-semibold">{t.title}</h3>
+                  <article className={`card hover-lift group h-full p-6 ${t.tint}`}>
+                    <span
+                      className="icon-wiggle inline-flex h-11 w-11 items-center justify-center rounded-xl"
+                      style={{ background: "var(--md-sys-color-surface)" }}
+                    >
+                      <t.Icon
+                        className="h-5 w-5"
+                        style={{ color: "var(--md-sys-color-primary)" }}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <h3 className="mb-1 mt-4 text-lg font-semibold">{t.title}</h3>
                     <p className="card-ink text-sm">{t.text}</p>
                   </article>
                 </PopIn>
               ))}
             </div>
           </section>
+
+          <PopIn>
+            <section
+              className="mb-16 rounded-2xl p-8 text-center md:p-12"
+              style={{
+                background: "var(--md-sys-color-primary)",
+                color: "var(--md-sys-color-on-primary)",
+              }}
+              aria-labelledby="cta-title"
+            >
+              <h2 id="cta-title" className="text-2xl font-semibold md:text-3xl">
+                جاهز لأول جلسة؟
+              </h2>
+              <p className="mx-auto mt-2 max-w-md opacity-80">
+                ابدأ بكلمات قليلة اليوم، والباقي يأتي بالتكرار.
+              </p>
+              <Link
+                href="/english"
+                className="press group hover-lift mt-6 inline-flex min-h-12 items-center gap-2 rounded-lg px-7 font-semibold"
+                style={{
+                  background: "var(--md-sys-color-on-primary)",
+                  color: "var(--md-sys-color-primary)",
+                }}
+              >
+                ابدأ التعلم
+                <ChevronLeft
+                  className="h-5 w-5 transition-transform motion-safe:group-hover:-translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </section>
+          </PopIn>
         </div>
       </main>
     </div>
